@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hatzolah Middlesex County — Supply Ordering</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+
+
+  <style>
+    :root {
+      --red:    #b91c1c;
+      --red-lt: #ef4444;
+      --gold:   #b5862a;
+      --dark:   #1a1a1a;
+      --mid:    #2d2d2d;
+      --steel:  #3d3d3d;
+      --smoke:  #f4f4f4;
+      --white:  #ffffff;
+      --border: #e2e2e2;
+      --green:  #15803d;
+      --green-lt:#dcfce7;
+      --amber:  #d97706;
+      --amber-lt:#fef3c7;
+      --red-lt2:#fee2e2;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: #f0f0f0;
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      height: 80px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 16px rgba(0,0,0,0.35);
+    }
+
+    header img {
+      height: 58px;
+      width: auto;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .header-text h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: var(--white);
+    }
+
+    .header-text span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      color: #aaa;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-dot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: #aaa;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .live-dot::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.25); }
+      50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0.08); }
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--border);
+      transition: transform 0.15s;
+    }
+
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card.s-pending { border-top-color: var(--amber); }
+    .stat-card.s-ordered { border-top-color: var(--green); }
+    .stat-card.s-total   { border-top-color: var(--red); }
+
+    .stat-card .num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .stat-card.s-pending .num { color: var(--amber); }
+    .stat-card.s-ordered .num { color: var(--green); }
+    .stat-card.s-total   .num { color: var(--red); }
+
+    .stat-card .lbl {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* ADD FORM */
+    .add-panel {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+      margin-bottom: 26px;
+      border-left: 4px solid var(--red);
+    }
+
+    .add-panel h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #888;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.93rem;
+      color: var(--dark);
+      background: #fafafa;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(185,28,28,0.10);
+      background: white;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 7px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: white;
+    }
+    .btn-primary:hover { background: #991b1b; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(185,28,28,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar input[type="search"] {
+      max-width: 260px;
+      padding: 8px 12px;
+    }
+
+    .filter-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .fbtn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #666;
+    }
+
+    .fbtn:hover { border-color: var(--red); color: var(--red); }
+    .fbtn.active { background: var(--red); color: white; border-color: var(--red); }
+
+    .filter-bar .spacer { margin-left: auto; }
+
+    /* TABLE */
+    .items-panel {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .items-panel table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .items-panel thead tr {
+      background: var(--dark);
+      color: white;
+    }
+
+    .items-panel thead th {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 13px 16px;
+      text-align: left;
+    }
+
+    .items-panel thead th:last-child { text-align: right; }
+
+    .items-panel tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .items-panel tbody tr:hover { background: #fafafa; }
+    .items-panel tbody tr:last-child { border-bottom: none; }
+
+    .items-panel td {
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    td.item-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    td.item-cat {
+      color: #777;
+      font-size: 0.82rem;
+    }
+
+    td.item-qty {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--steel);
+    }
+
+    td.item-note {
+      color: #888;
+      font-size: 0.83rem;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    td.item-date {
+      color: #aaa;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    td.item-actions {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-pending   { background: var(--amber-lt); color: var(--amber); border: 1px solid #fcd34d; }
+    .badge-ordered   { background: var(--green-lt);  color: var(--green); border: 1px solid #86efac; }
+    .badge-cancelled { background: var(--red-lt2);   color: var(--red);   border: 1px solid #fca5a5; }
+
+    .btn-mark {
+      padding: 5px 12px;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-left: 5px;
+    }
+
+    .btn-mark-order   { background: #dcfce7; color: var(--green); }
+    .btn-mark-order:hover  { background: var(--green); color: white; }
+
+    .btn-mark-pending { background: var(--amber-lt); color: var(--amber); }
+    .btn-mark-pending:hover { background: var(--amber); color: white; }
+
+    .btn-mark-delete  { background: #fee2e2; color: var(--red); }
+    .btn-mark-delete:hover  { background: var(--red); color: white; }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #bbb;
+    }
+
+    .empty p { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-top: 12px; }
+
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--dark);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      z-index: 9999;
+      border-left: 4px solid var(--red);
+      max-width: 340px;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .spinner {
+      display: inline-block;
+      width: 22px; height: 22px;
+      border: 3px solid #eee;
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+
+
+    @media (max-width: 700px) {
+      .form-grid { grid-template-columns: 1fr auto; }
+      .stats { grid-template-columns: repeat(3,1fr); }
+      header h1 { font-size: 1.1rem; }
+      td.item-note, td.item-date { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="hatzolah-middelessex-county-final---Reduced-File-Size.jpeg" alt="Hatzolah Middlesex County"/>
+  <div class="header-text">
+    <h1>Hatzolah Middlesex County</h1>
+    <span>Supply Ordering System</span>
+  </div>
+  <div class="header-right">
+    <div class="live-dot" id="live-indicator">Live Sync</div>
+  </div>
+</header>
+
+<main>
+
+
+
+  <div class="stats">
+    <div class="stat-card s-total">
+      <div class="num" id="stat-total">0</div>
+      <div class="lbl">Total Items</div>
+    </div>
+    <div class="stat-card s-pending">
+      <div class="num" id="stat-pending">0</div>
+      <div class="lbl">Needs Ordering</div>
+    </div>
+    <div class="stat-card s-ordered">
+      <div class="num" id="stat-ordered">0</div>
+      <div class="lbl">Ordered</div>
+    </div>
+  </div>
+
+  <div class="add-panel">
+    <h2>＋ Add Item to Order List</h2>
+    <div class="form-grid">
+      <div>
+        <label for="inp-name">Item Name *</label>
+        <input type="text" id="inp-name" placeholder="e.g. Nitrile Gloves Medium" autocomplete="off"/>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" onclick="addItem()">Add Item</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label for="inp-note">Notes (optional)</label>
+      <input type="text" id="inp-note" placeholder="e.g. Urgent, check expiry, preferred brand…"/>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="search" id="search-inp" placeholder="Search items…"/>
+    <div class="filter-btns">
+      <button class="fbtn active" onclick="setFilter('all',this)">All</button>
+      <button class="fbtn" onclick="setFilter('pending',this)">Pending</button>
+      <button class="fbtn" onclick="setFilter('ordered',this)">Ordered</button>
+      <button class="fbtn" onclick="setFilter('cancelled',this)">Cancelled</button>
+    </div>
+    <div class="spacer"></div>
+    <span style="font-size:0.78rem;color:#aaa;" id="item-count"></span>
+  </div>
+
+  <div class="items-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Note</th>
+          <th>Added</th>
+          <th>Status</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="items-body">
+        <tr><td colspan="5" style="text-align:center;padding:40px;color:#ccc;">
+          <span class="spinner"></span> Connecting…
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, doc,
+  updateDoc, deleteDoc, query, orderBy,
+  onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+// ── Firebase config ──────────────────────────────────────
+const firebaseConfig = {
+  apiKey:            "AIzaSyCmptdHrgOUC8ZXk_V1uDCqoiKHTJ5E-JQ",
+  authDomain:        "mc-hvac.firebaseapp.com",
+  projectId:         "mc-hvac",
+  storageBucket:     "mc-hvac.firebasestorage.app",
+  messagingSenderId: "908284496503",
+  appId:             "1:908284496503:web:c31af0d35a6a14358c9472"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+let items = [];
+let activeFilter = 'all';
+
+// ── Realtime listener ────────────────────────────────────
+const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+onSnapshot(q, snap => {
+  items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderItems();
+}, err => {
+  console.error(err);
+  showToast('⚠️ Database error: ' + err.message);
+});
+
+// ── Expose functions to global scope for onclick handlers ─
+window.addItem = async function() {
+  const name = document.getElementById('inp-name').value.trim();
+  const note = document.getElementById('inp-note').value.trim();
+  if (!name) { showToast('⚠️ Please enter an item name.'); document.getElementById('inp-name').focus(); return; }
+
+  try {
+    await addDoc(collection(db, 'orders'), {
+      name,
+      note:      note || '',
+      status:    'pending',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-note').value = '';
+    document.getElementById('inp-name').focus();
+    showToast('✅ Item added.');
+  } catch(e) {
+    showToast('❌ Save failed: ' + e.message);
+  }
+};
+
+window.setStatus = async function(id, status) {
+  try {
+    await updateDoc(doc(db, 'orders', id), {
+      status,
+      updatedAt: serverTimestamp()
+    });
+    const m = { ordered:'📦 Marked as Ordered', pending:'🔄 Reopened', cancelled:'✖ Cancelled' };
+    showToast(m[status] || 'Updated');
+  } catch(e) { showToast('❌ Update failed: ' + e.message); }
+};
+
+window.deleteItem = async function(id) {
+  if (!confirm('Remove this item from the list?')) return;
+  try {
+    await deleteDoc(doc(db, 'orders', id));
+    showToast('🗑️ Item removed.');
+  } catch(e) { showToast('❌ Delete failed: ' + e.message); }
+};
+
+window.setFilter = function(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderItems();
+};
+
+// ── Render ────────────────────────────────────────────────
+function renderItems() {
+  const sq = (document.getElementById('search-inp')?.value || '').toLowerCase();
+
+  const filtered = items.filter(item => {
+    const mf = activeFilter === 'all' || item.status === activeFilter;
+    const ms = !sq || [item.name, item.note||''].some(s => s.toLowerCase().includes(sq));
+    return mf && ms;
+  });
+
+  document.getElementById('stat-total').textContent   = items.length;
+  document.getElementById('stat-pending').textContent = items.filter(x=>x.status==='pending').length;
+  document.getElementById('stat-ordered').textContent = items.filter(x=>x.status==='ordered').length;
+  document.getElementById('item-count').textContent   = filtered.length + ' item' + (filtered.length!==1?'s':'');
+
+  const tbody = document.getElementById('items-body');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty">
+      <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="opacity:.25;display:block;margin:0 auto">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      <p>${items.length === 0 ? 'Add your first item above' : 'No items match this filter'}</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  const badges = {
+    pending:   '<span class="badge badge-pending">⏳ Pending</span>',
+    ordered:   '<span class="badge badge-ordered">✅ Ordered</span>',
+    cancelled: '<span class="badge badge-cancelled">✖ Cancelled</span>'
+  };
+
+  tbody.innerHTML = filtered.map(item => {
+    const d = item.createdAt?.toDate ? item.createdAt.toDate() : new Date();
+    const dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'2-digit' });
+
+    const actions = item.status === 'pending'
+      ? `<button class="btn-mark btn-mark-order"   onclick="setStatus('${item.id}','ordered')">Mark Ordered</button>
+         <button class="btn-mark btn-mark-delete"  onclick="deleteItem('${item.id}')">✕ Remove</button>`
+      : `<button class="btn-mark btn-mark-pending" onclick="setStatus('${item.id}','pending')">Reopen</button>
+         <button class="btn-mark btn-mark-delete"  onclick="deleteItem('${item.id}')">✕ Remove</button>`;
+
+    return `<tr>
+      <td class="item-name">${esc(item.name)}</td>
+      <td class="item-note" title="${esc(item.note||'')}">${esc(item.note||'—')}</td>
+      <td class="item-date">${dateStr}</td>
+      <td>${badges[item.status] || badges.pending}</td>
+      <td class="item-actions">${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+document.getElementById('inp-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') window.addItem();
+});
+document.getElementById('search-inp').addEventListener('input', renderItems);
+</script>
+</body>
+</html>
